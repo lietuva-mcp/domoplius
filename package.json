@@ -1,0 +1,65 @@
+{
+  "name": "@lietuva-mcp/domoplius",
+  "version": "0.1.0",
+  "description": "Domoplius.lt for Claude and any MCP client: search Lithuania's property listings and read one, as an anonymous visitor, politely paced. Zero dependencies.",
+  "type": "module",
+  "imports": {
+    "#*": "./src/*.ts"
+  },
+  "license": "MIT",
+  "bin": {
+    "domoplius-mcp": "dist/main.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@11.6.0",
+  "scripts": {
+    "dev": "node src/main.ts",
+    "build": "tsc --noEmit && tsup",
+    "prepublishOnly": "npm run lint && npm test && npm run build",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "format": "biome check --write",
+    "lint": "biome check"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.15",
+    "@types/node": "^24.0.0",
+    "tsup": "^8.4.0",
+    "typescript": "7.0.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lietuva-mcp/domoplius.git"
+  },
+  "homepage": "https://github.com/lietuva-mcp/domoplius",
+  "bugs": {
+    "url": "https://github.com/lietuva-mcp/domoplius/issues"
+  },
+  "keywords": [
+    "domoplius",
+    "real-estate",
+    "property",
+    "listings",
+    "lithuania",
+    "mcp",
+    "model-context-protocol",
+    "claude"
+  ],
+  "lietuva": {
+    "domain": "domoplius.lt",
+    "title": "Domoplius.lt",
+    "kind": "Real estate",
+    "summary": "Search property listings by type, sale or rent and town, and read a listing.",
+    "description": "Search Domoplius.lt's flats, houses, plots, commercial premises and garages by sale or rent, town and district, and read a listing: price, price per m², area, rooms, floor, its details and description.",
+    "tags": [
+      "listings",
+      "real-estate"
+    ],
+    "dataLicence": null
+  }
+}
