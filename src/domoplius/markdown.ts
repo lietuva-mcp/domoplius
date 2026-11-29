@@ -1,4 +1,4 @@
-import type { Search } from '#domoplius/args'
+import { MOST_ROOMS, type Search } from '#domoplius/args'
 import type { Item } from '#domoplius/item'
 import type { Shown } from '#domoplius/results'
 import { fields, heading, link, MISSING, quoted, sourceLine, table } from '#site/markdown'
@@ -58,12 +58,22 @@ export function searchMarkdown(search: Search, results: Shown, read: Date): stri
 
 /** A search page the site does not have: past the last page, or a place it has no page for. */
 export function notFoundMarkdown(search: Search, read: Date): string {
-  const said =
-    search.page > 1
-      ? `Page ${search.page} of ${described(search)} on ${SITE} is past its last.`
-      : `${SITE} has no page of ${described(search)}: name the town, and the district within it, as the site does, ` +
-        'such as "Vilnius" and "Žvėrynas", or "Klaipėda".'
-  return [said, sourceLine(SOURCE, read)].join('\n\n')
+  return [notFound(search), sourceLine(SOURCE, read)].join('\n\n')
+}
+
+function notFound(search: Search): string {
+  if (search.page > 1)
+    return `Page ${search.page} of ${described(search)} on ${SITE} is past its last.`
+  if (search.rooms !== null || search.withoutAgents) {
+    return (
+      `${SITE} has no page of ${described(search)}: it makes pages by rooms, and of owners' own listings, for a few ` +
+      'towns only. Leave rooms and without_agents out, and read the rooms in each row.'
+    )
+  }
+  return (
+    `${SITE} has no page of ${described(search)}: name the town, and the district within it, as the site does, ` +
+    'such as "Vilnius" and "Žvėrynas", or "Klaipėda".'
+  )
 }
 
 /** What the answer says of promoted listings: how many it shows, or how many it left out; nothing where none. */
@@ -112,11 +122,18 @@ export function itemMarkdown(item: Item, url: string, read: Date): string {
   ].join('\n\n')
 }
 
-/** The search as asked: "flats for sale in Vilnius, Žvėrynas". */
+/** The search as asked: "flats for sale in Vilnius, Žvėrynas", "2-room flats for sale in Vilnius". */
 function described(search: Search): string {
   const deal = search.deal === null ? '' : search.deal === 'sale' ? ' for sale' : ' for rent'
   const where = [search.city, search.district].filter((name) => name !== null).join(', ')
-  return `${TYPE_NAMES[search.type]}${deal}${where === '' ? '' : ` in ${where}`}`
+  const rooms =
+    search.rooms === null
+      ? ''
+      : search.rooms === MOST_ROOMS
+        ? `${MOST_ROOMS}+ room `
+        : `${search.rooms}-room `
+  const owners = search.withoutAgents ? ', without agents' : ''
+  return `${rooms}${TYPE_NAMES[search.type]}${deal}${where === '' ? '' : ` in ${where}`}${owners}`
 }
 
 function stars(count: number): string {

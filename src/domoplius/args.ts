@@ -21,12 +21,25 @@ export type PropertyType = keyof typeof TYPES
 export const DEALS = { sale: 'pardavimas', rent: 'nuoma' } as const
 export type Deal = keyof typeof DEALS
 
+/** The most rooms a search names; the site's page for it lists that many or more. */
+export const MOST_ROOMS = 4
+
+/** The site's own pages of flats in a town by rooms, or from their owners, and the path segment of each. */
+const FILTER_PAGES = {
+  rooms: ['', '1-kambario', '2-kambariu', '3-kambariu', '4-kambariu-ir-daugiau'],
+  withoutAgents: 'be-tarpininku',
+} as const
+
 /** A domoplius_search call, believed: what it lists, where, the page and how much of it to answer. */
 export type Search = {
   type: PropertyType
   deal: Deal | null
   city: string | null
   district: string | null
+  /** Flats with this many rooms, 4 meaning 4 or more, or null for any. */
+  rooms: number | null
+  /** Flats their owners list themselves, with no agent between. */
+  withoutAgents: boolean
   page: number
   limit: number
   withoutPromoted: boolean
@@ -44,18 +57,41 @@ export function searchFrom(args: Record<string, unknown>): Search {
   const page = between('page', whole('page', args.page) ?? 1, MAX_PAGE)
   const limit = between('limit', whole('limit', args.limit) ?? PAGE_SIZE, PAGE_SIZE)
   const withoutPromoted = yes('without_promoted', args.without_promoted)
+  const roomsAsked = whole('rooms', args.rooms)
+  const rooms = roomsAsked === null ? null : between('rooms', roomsAsked, MOST_ROOMS)
+  const withoutAgents = yes('without_agents', args.without_agents)
   if (district !== null && city === null) {
     throw new ArgumentError(
       'district needs its city, such as city "Vilnius" and district "Žvėrynas"',
     )
   }
-  return { type, deal, city, district, page, limit, withoutPromoted }
+  const search = { type, deal, city, district, rooms, withoutAgents, page, limit, withoutPromoted }
+  if (rooms !== null || withoutAgents) filterable(search)
+  return search
 }
 
 /**
- * The search page's address: the type, the deal, the city and its district as path segments, the way the site's own
- * landing pages are, and the page as ?page=. robots.txt allows these, and disallows the query filters of the same
- * search (prices, rooms, words, order).
+ * Rooms and owners-only are pages the site makes of flats for sale or rent in a town, one of them at a time, never
+ * within a district: a search asking for them otherwise is refused, as no such page could answer it.
+ */
+function filterable({ type, deal, city, district, rooms, withoutAgents }: Search): void {
+  if (rooms !== null && withoutAgents) {
+    throw new ArgumentError(
+      'rooms and without_agents are separate pages on the site: ask for one of them',
+    )
+  }
+  if (type !== 'flats' || deal === null || city === null || district !== null) {
+    throw new ArgumentError(
+      'rooms and without_agents need type "flats", a deal and a city, and no district, such as type "flats", ' +
+        'deal "sale", city "Vilnius" and rooms 2',
+    )
+  }
+}
+
+/**
+ * The search page's address: the type, the deal, the city, its district or the rooms or owners-only page as path
+ * segments, the way the site's own landing pages are, and the page as ?page=. robots.txt allows these, and disallows
+ * the query filters of the same search (prices, rooms, words, order).
  */
 export function searchUrl(search: Search, origin: URL): URL {
   const segments = [
@@ -63,6 +99,8 @@ export function searchUrl(search: Search, origin: URL): URL {
     TYPES[search.type],
     ...(search.deal === null ? [] : [DEALS[search.deal]]),
     ...[search.city, search.district].flatMap((name) => (name === null ? [] : [slugOf(name)])),
+    ...(search.rooms === null ? [] : [FILTER_PAGES.rooms[search.rooms]]),
+    ...(search.withoutAgents ? [FILTER_PAGES.withoutAgents] : []),
   ]
   const url = new URL(`/${segments.join('/')}`, origin)
   if (search.page > 1) url.searchParams.set('page', String(search.page))

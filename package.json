@@ -1,6 +1,6 @@
 {
   "name": "@lietuva-mcp/domoplius",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Domoplius.lt for Claude and any MCP client: search Lithuania's property listings and read one, as an anonymous visitor, politely paced. Zero dependencies.",
   "type": "module",
   "imports": {

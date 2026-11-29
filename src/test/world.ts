@@ -51,6 +51,7 @@ const SEARCHES: Record<string, Answer> = {
   '/skelbimai/butai/pardavimas/vilnius': (response) => html(response, SEARCH_PAGE),
   '/skelbimai/butai/pardavimas/vilnius/zverynas?page=2': (response) => html(response, LAST_PAGE),
   '/skelbimai/sklypai/pardavimas/vilnius': (response) => html(response, PLOTS_PAGE),
+  '/skelbimai/butai/pardavimas/vilnius/2-kambariu': (response) => html(response, SEARCH_PAGE),
 }
 
 /** How the fake site answers a search for a town these tests name, whatever the type, deal or page. */

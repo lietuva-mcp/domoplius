@@ -64,6 +64,57 @@ test("a search is asked as the site's own landing pages are, never by a query fi
   )
 })
 
+test("rooms and owners-only flats are asked as the site's own pages of them", async () => {
+  const { client, site } = await world()
+  const answer = await client.call('domoplius_search', { ...VILNIUS_FLATS, rooms: 2 })
+  assert.equal(answer.isError, false, answer.text)
+  assert.match(
+    answer.text,
+    /^## Domoplius\.lt: 2-room flats for sale in Vilnius, page 1, 6 of 818$/m,
+  )
+  for (const args of [
+    { ...VILNIUS_FLATS, rooms: 1 },
+    { ...VILNIUS_FLATS, rooms: 4 },
+    { type: 'flats', deal: 'rent', city: 'Vilnius', without_agents: true },
+  ]) {
+    await client.call('domoplius_search', args)
+  }
+  assert.deepEqual(
+    site.seen.map((url) => url.pathname),
+    [
+      '/skelbimai/butai/pardavimas/vilnius/2-kambariu',
+      '/skelbimai/butai/pardavimas/vilnius/1-kambario',
+      '/skelbimai/butai/pardavimas/vilnius/4-kambariu-ir-daugiau',
+      '/skelbimai/butai/nuoma/vilnius/be-tarpininku',
+    ],
+  )
+})
+
+test('rooms in a town the site makes no such page for is a sentence saying to read the rows', async () => {
+  const { client } = await world()
+  const answer = await client.call('domoplius_search', {
+    type: 'flats',
+    deal: 'rent',
+    city: 'Kaunas',
+    rooms: 4,
+  })
+  assert.equal(answer.isError, false, answer.text)
+  assert.match(
+    answer.text,
+    /^Domoplius\.lt has no page of 4\+ room flats for rent in Kaunas: it makes pages by rooms, and of owners' own listings, for a few towns only\./,
+  )
+  const owners = await client.call('domoplius_search', {
+    type: 'flats',
+    deal: 'sale',
+    city: 'Kaunas',
+    without_agents: true,
+  })
+  assert.match(
+    owners.text,
+    /^Domoplius\.lt has no page of flats for sale in Kaunas, without agents:/,
+  )
+})
+
 test('a plot is priced per are, and limit cuts the list at its first listings', async () => {
   const { client } = await world()
   const answer = await client.call('domoplius_search', {
@@ -194,6 +245,17 @@ test('bad arguments are refused before the site is asked', async () => {
     [{ page: 1.5 }, /page must be a whole number/],
     [{ limit: 21 }, /limit must be 1 to 20/],
     [{ without_promoted: 'yes' }, /without_promoted must be true or false/],
+    [{ ...VILNIUS_FLATS, rooms: 0 }, /rooms must be 1 to 4/],
+    [{ ...VILNIUS_FLATS, rooms: 5 }, /rooms must be 1 to 4/],
+    [{ ...VILNIUS_FLATS, rooms: 2, without_agents: true }, /ask for one of them/],
+    [
+      { type: 'houses', deal: 'sale', city: 'Vilnius', rooms: 2 },
+      /need type "flats", a deal and a city/,
+    ],
+    [{ type: 'flats', city: 'Vilnius', rooms: 2 }, /need type "flats", a deal and a city/],
+    [{ type: 'flats', deal: 'sale', rooms: 2 }, /need type "flats", a deal and a city/],
+    [{ ...VILNIUS_FLATS, district: 'Žvėrynas', without_agents: true }, /and no district/],
+    [{ without_agents: 1 }, /without_agents must be true or false/],
   ] as const) {
     const answer = await client.call('domoplius_search', args)
     assert.equal(answer.isError, true, JSON.stringify(args))

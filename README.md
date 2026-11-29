@@ -13,12 +13,12 @@ Zero dependencies: Node's own `fetch`, and nothing else.
 
 | Tool | What it answers |
 | --- | --- |
-| `domoplius_search` | Flats, houses, plots, commercial premises or garages for sale or rent, in a town and its district: a page of up to 20 at a time, `page` reading the next, in the site's own order, each with its title, the short line the search shows (area, year built, rooms, floor), its asking price and price per m² (per are for a plot), its town and district, sale or rent, whether its seller paid for stars, and its page. Leaves promoted listings out on request. |
+| `domoplius_search` | Flats, houses, plots, commercial premises or garages for sale or rent, in a town and its district: a page of up to 20 at a time, `page` reading the next, in the site's own order, each with its title, the short line the search shows (area, year built, rooms, floor), its asking price and price per m² (per are for a plot), its town and district, sale or rent, whether its seller paid for stars, and its page. For flats in a few towns, narrows by rooms or to owners without agents, where the site makes such a page. Leaves promoted listings out on request. |
 | `domoplius_item` | One listing, by its link: sale or rent, asking price and price per m², area, plot, rooms, floor and year built, its town, district and street, the days it was added and updated, every detail it gives in Lithuanian, its features and the seller's description. |
 
-What it does not do: log in, message sellers, read a seller's or agent's name, phone or e-mail, filter by price, rooms or
-words, reorder the results, or read more than one page a call. Domoplius.lt orders a search by the stars sellers pay
-for, then by how new a listing is; each row says whether it is promoted, and `without_promoted` leaves those out.
+What it does not do: log in, message sellers, read a seller's or agent's name, phone or e-mail, filter by price or
+words, filter by rooms beyond the site's own pages of them, reorder the results, or read more than one page a call.
+Domoplius.lt orders a search by the stars sellers pay for, then by how new a listing is; each row says whether it is promoted, and `without_promoted` leaves those out.
 Prices are asking prices.
 
 ---
@@ -55,8 +55,9 @@ with a Cloudflare challenge, and this server does not work around that, so it is
 - **It says who it is.** Every request carries
   `lietuva-mcp-domoplius/<version> (+https://github.com/lietuva-mcp/domoplius)` as its user agent, never a browser's.
 - **It reads only what robots.txt allows everyone.** It searches through the site's own landing pages,
-  `/skelbimai/<type>/<sale or rent>/<town>/<district>` and their `?page=`, never the price, rooms, words or order
-  filters robots.txt disallows, which is why it has none of those.
+  `/skelbimai/<type>/<sale or rent>/<town>/<district>`, its pages of flats by rooms or without agents, and their
+  `?page=`, never the price, rooms, words or order query filters robots.txt disallows, which is why it has no price
+  or words filter and no order of its own.
 - **It is paced.** At most one request every half second, the first at once. A call whose turn is more than five
   seconds off is refused, not queued.
 - **It takes no for an answer.** A refusal (403, 429, 503, a challenge, anything but the page) is reported once and
