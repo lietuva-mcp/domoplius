@@ -7,6 +7,8 @@ say about heating?", and it reads Lithuania's property listings the way an anony
 
 Zero dependencies: Node's own `fetch`, and nothing else.
 
+**Lietuviškai:** Domoplius.lt butų, namų, sklypų, komercinių patalpų ir garažų paieška pagal sandorį, miestą ir rajoną bei skelbimo duomenys: kaina, kaina už m², plotas, kambariai, aukštas ir aprašymas. Kaip įsidiegti: [lietuva.dev/lt/mcp/domoplius](https://lietuva.dev/lt/mcp/domoplius).
+
 ---
 
 ## What it can do

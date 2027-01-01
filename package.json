@@ -1,6 +1,7 @@
 {
   "name": "@lietuva-mcp/domoplius",
-  "version": "0.2.0",
+  "version": "0.2.1",
+  "mcpName": "io.github.lietuva-mcp/domoplius",
   "description": "Domoplius.lt for Claude and any MCP client: search Lithuania's property listings and read one, as an anonymous visitor, politely paced. Zero dependencies.",
   "type": "module",
   "imports": {
@@ -36,7 +37,7 @@
     "type": "git",
     "url": "git+https://github.com/lietuva-mcp/domoplius.git"
   },
-  "homepage": "https://github.com/lietuva-mcp/domoplius",
+  "homepage": "https://lietuva.dev/mcp/domoplius",
   "bugs": {
     "url": "https://github.com/lietuva-mcp/domoplius/issues"
   },
@@ -48,7 +49,10 @@
     "lithuania",
     "mcp",
     "model-context-protocol",
-    "claude"
+    "claude",
+    "mcp-server",
+    "lietuva",
+    "ai-agents"
   ],
   "lietuva": {
     "domain": "domoplius.lt",
